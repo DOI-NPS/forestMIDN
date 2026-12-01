@@ -37,8 +37,9 @@
 #' @examples
 #' \dontrun{
 #' library(forestMIDN)
-#' importData()
-#' filepath <- "C:/NETN/R_Dev/data/NPSForVeg/MIDN"
+#' server_add <- read.csv('../server.csv')[1,]
+#' importData(instance = "server", server = server_add)
+#' filepath <- "../data/NPSForVeg_Data/MIDN"
 #' exportNPSForVeg(export = T, path = filepath, keep = T)
 #' exportNPSForVeg(export = T, path = filepath, keep = F)
 #' exportNPSForVeg(export = T, path = filepath, keep = F, zip = T)
@@ -358,7 +359,7 @@ exportNPSForVeg <- function(cycle_df = NA, export = T, path = NA, zip = F, keep 
   x <- x + 1
   setTxtProgressBar(pb, x)
   #---- Saplings ----
-  saps1 <- joinMicroSaplings() |>
+  saps1 <- joinMicroSaplings(status = 'live') |>
     mutate(#BA_cm2 = round(pi*((DBHcm/2)^2),4),
       Status = "Alive",
       Habit = "Tree",

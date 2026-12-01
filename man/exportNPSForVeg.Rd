@@ -32,8 +32,9 @@ partial visits (e.g., COLO-380-2018), and non-VS plots are not included in the e
 \examples{
 \dontrun{
 library(forestMIDN)
-importData()
-filepath <- "C:/NETN/R_Dev/data/NPSForVeg/MIDN"
+server_add <- read.csv('../server.csv')[1,]
+importData(instance = "server", server = server_add)
+filepath <- "../data/NPSForVeg_Data/MIDN"
 exportNPSForVeg(export = T, path = filepath, keep = T)
 exportNPSForVeg(export = T, path = filepath, keep = F)
 exportNPSForVeg(export = T, path = filepath, keep = F, zip = T)
