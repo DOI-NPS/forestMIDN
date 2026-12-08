@@ -43,7 +43,12 @@
 #' \item{"complete"}{Default. Only include sampling events for a plot that are complete.}
 #' \item{"all}{Include all plot events with a record in tblCOMN.Event, including plots missing most of the data
 #' associated with that event (eg COLO-380.2018). This feature is currently hard-coded in the function.}}
-#'
+#' 
+#' @param abandoned Allows you to include (TRUE) or remove (FALSE; Default.) or abandoned plots.
+#' \describe{
+#' \item{FALSE}{Default. Only returns plots that were not rejected.}
+#' \item{TRUE}{returns all records}}
+#' 
 #' @param panels Allows you to select individual panels from 1 to 4. Default is all 4 panels (1:4).
 #' If more than one panel is selected, specify by c(1, 3), for example.
 #'
@@ -60,7 +65,7 @@
 #'
 
 joinTreeNotes <- function(park = 'all', from = 2007, to = as.numeric(format(Sys.Date(), "%Y")),
-                          QAQC = FALSE, panels = 1:4,
+                          QAQC = FALSE, panels = 1:4, abandoned = F,
                           locType = c('VS', 'all'), eventType = c('complete', 'all')){
 
   # Match args and class
@@ -70,6 +75,7 @@ joinTreeNotes <- function(park = 'all', from = 2007, to = as.numeric(format(Sys.
   stopifnot(class(from) == "numeric", from >= 2007)
   stopifnot(class(to) == "numeric", to >= 2007)
   stopifnot(class(QAQC) == 'logical')
+  stopifnot(class(abandoned) == 'logical')
   stopifnot(panels %in% c(1, 2, 3, 4))
   locType <- match.arg(locType)
   eventType <- match.arg(eventType)
@@ -84,7 +90,7 @@ joinTreeNotes <- function(park = 'all', from = 2007, to = as.numeric(format(Sys.
   )
 
   plot_events <- joinLocEvent(park = park, from = from, to = to, QAQC = QAQC, panels = panels,
-                              locType = locType, eventType = eventType, output = 'verbose') %>%
+                              locType = locType, eventType = eventType, abandoned = abandoned, output = 'verbose') %>%
                  select(Plot_Name, PlotID, EventID, Network, ParkUnit, ParkSubUnit,
                         SampleDate, SampleYear, cycle, IsQAQC)
 

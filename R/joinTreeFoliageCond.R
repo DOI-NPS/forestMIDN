@@ -40,6 +40,11 @@
 #' \item{"VS"}{Only include plots that are part of the Vital Signs GRTS sample design}
 #' \item{"all"}{Include all plots, such as plots in deer exclosures or test plots.}}
 #'
+#' @param abandoned Allows you to include (TRUE) or remove (FALSE; Default.) or abandoned plots.
+#' \describe{
+#' \item{FALSE}{Default. Only returns plots that were not rejected.}
+#' \item{TRUE}{returns all records}}
+#'
 #' @param panels Allows you to select individual panels from 1 to 4. Default is all 4 panels (1:4).
 #' If more than one panel is selected, specify by c(1, 3), for example.
 #'
@@ -87,7 +92,7 @@
 #------------------------
 joinTreeFoliageCond <- function(park = 'all', from = 2007, to = as.numeric(format(Sys.Date(), "%Y")),
                                 QAQC = FALSE,
-                                locType = c('VS', 'all'), panels = 1:4,
+                                locType = c('VS', 'all'), abandoned = F, panels = 1:4,
                                 speciesType = c('all', 'native','exotic', 'invasive'),
                                 canopyPosition = c("all", "canopy"), dist_m = NA,
                                 valueType = c("midpoint", "classes")){
@@ -117,7 +122,7 @@ joinTreeFoliageCond <- function(park = 'all', from = 2007, to = as.numeric(forma
 
   # subset with EventID from tree_events to make tree data as small as possible to speed up function
   tree_events <- force(joinTreeData(park = park, from = from , to = to, QAQC = QAQC,
-                                    locType = locType, panels = panels, eventType = 'complete',
+                                    locType = locType, panels = panels, eventType = 'complete', abandoned = abandoned,
                                     status = 'live', speciesType = speciesType, canopyPosition = canopyPosition,
                                     dist_m = dist_m, output = 'verbose')) %>%
                  select(Plot_Name, Network, ParkUnit, ParkSubUnit, PlotTypeCode, PanelCode,

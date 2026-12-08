@@ -353,7 +353,7 @@ exportNPSForVeg <- function(cycle_df = NA, locType = "VS", eventType = "complete
                                     "Recruit Broken", "Recruit Fallen", "Recruit Leaning",
                                     "Recruit Standing"))
 
-  trcond <- joinTreeConditions(status = 'active') |>
+  trcond <- joinTreeConditions(status = 'active', locType = locType, eventType = eventType, abandoned = abandoned) |>
     mutate(CondAD = ifelse(AD == 1, paste0("Advanced Decay"), NA_character_),
            CondDBT = ifelse(DBT == 1, paste0("Large Dead Branches"), NA_character_),
            Condition1 = paste(CondAD, CondDBT, sep = ", "),
@@ -379,7 +379,7 @@ exportNPSForVeg <- function(cycle_df = NA, locType = "VS", eventType = "complete
   x <- x + 1
   setTxtProgressBar(pb, x)
   #---- Saplings ----
-  saps1 <- joinMicroSaplings(status = 'live') |>
+  saps1 <- joinMicroSaplings(status = 'live', locType = locType, eventType = eventType, abandoned = abandoned) |>
     mutate(#BA_cm2 = round(pi*((DBHcm/2)^2),4),
       Status = "Alive",
       Habit = "Tree",
@@ -408,7 +408,7 @@ exportNPSForVeg <- function(cycle_df = NA, locType = "VS", eventType = "complete
   x <- x + 1
   setTxtProgressBar(pb, x)
   #---- Seedlings ----
-  seeds1 <- joinQuadSeedlings() |>
+  seeds1 <- joinQuadSeedlings(locType = locType, eventType = eventType, abandoned = abandoned) |>
     filter(!ScientificName %in% c("None present", "Not Sampled")) |>  #NPSForVeg doesn't take 0s
     mutate(Date = format(as.Date(SampleDate, "%Y-%m-%d"), "%Y%m%d"),
            Quadrat_Number = QuadratCode) |>
@@ -435,7 +435,7 @@ exportNPSForVeg <- function(cycle_df = NA, locType = "VS", eventType = "complete
   x <- x + 1
   setTxtProgressBar(pb, x)
   #---- Herbs ----
-  herbs1 <- joinQuadSpecies() |>
+  herbs1 <- joinQuadSpecies(locType = locType, eventType = eventType, abandoned = abandoned) |>
     mutate(Date = format(as.Date(SampleDate, "%Y-%m-%d"), "%Y%m%d"))
 
   herbs2 <- left_join(herbs1, plots |> select(Plot_Name, Unit_Group), by = "Plot_Name") |>
@@ -456,7 +456,7 @@ exportNPSForVeg <- function(cycle_df = NA, locType = "VS", eventType = "complete
   x <- x + 1
   setTxtProgressBar(pb, x)
   #---- Vines ----
-  vines1 <- joinTreeVineSpecies() |>
+  vines1 <- joinTreeVineSpecies(locType = locType, eventType = eventType, abandoned = abandoned) |>
     mutate(Date = format(as.Date(SampleDate, "%Y-%m-%d"), "%Y%m%d"))
   vines1$Condition <- NA_character_
   vines1$Condition[vines1$VinePositionCode == "C"] <- "Vines in the crown"
@@ -478,7 +478,7 @@ exportNPSForVeg <- function(cycle_df = NA, locType = "VS", eventType = "complete
   x <- x + 1
   setTxtProgressBar(pb, x)
   #---- CWD ----
-  cwd1 <- joinCWDData()
+  cwd1 <- joinCWDData(locType = locType, abandoned = abandoned)
 
   cwd <- left_join(cwd1, plots |> select(Plot_Name, Unit_Group, Subunit_Code, Panel), by = "Plot_Name") |>
     mutate(Date = format(as.Date(SampleDate, "%Y-%m-%d"), "%Y%m%d")) |>

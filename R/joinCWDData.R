@@ -38,6 +38,11 @@
 #' \item{"VS"}{Only include plots that are part of the Vital Signs GRTS sample design}
 #' \item{"all"}{Include all plots, such as plots in deer exclosures or test plots.}}
 #'
+#' @param abandoned Allows you to include (TRUE) or remove (FALSE; Default.) or abandoned plots.
+#' \describe{
+#' \item{FALSE}{Default. Only returns plots that were not rejected.}
+#' \item{TRUE}{returns all records}}
+#'
 #' @param panels Allows you to select individual panels from 1 to 4. Default is all 4 panels (1:4).
 #' If more than one panel is selected, specify by c(1, 3), for example.
 #'
@@ -71,7 +76,7 @@
 # Join CWD table and filters by park, year, and plot/visit type
 #------------------------
 joinCWDData <- function(park = 'all', from = 2007, to = as.numeric(format(Sys.Date(), "%Y")),
-                        QAQC = FALSE,
+                        QAQC = FALSE, abandoned = F,
                         panels = 1:4, locType = c('VS', 'all'), output = 'short',
                         units = c('ha','acres'), ...){
 
@@ -86,6 +91,7 @@ joinCWDData <- function(park = 'all', from = 2007, to = as.numeric(format(Sys.Da
   stopifnot(class(QAQC) == 'logical')
   stopifnot(panels %in% c(1, 2, 3, 4))
   output <- match.arg(output, c("short", "verbose"))
+  stopifnot(class(abandoned) == 'logical')
 
   env <- if(exists("VIEWS_MIDN_NCBN")){VIEWS_MIDN_NCBN} else {.GlobalEnv}
 
@@ -169,7 +175,7 @@ joinCWDData <- function(park = 'all', from = 2007, to = as.numeric(format(Sys.Da
 
   plot_events <- force(joinLocEvent(park = park, from = from , to = to, QAQC = QAQC,
                                     panels = panels, locType = locType, eventType = "complete",
-                                    abandoned = FALSE, output = 'short', ...)) %>%
+                                    abandoned = abandoned, output = 'short', ...)) %>%
     select(Plot_Name, Network, ParkUnit, ParkSubUnit, PlotTypeCode, PanelCode, PlotCode, PlotID,
            EventID, SampleYear, SampleDate, cycle, IsQAQC)
 

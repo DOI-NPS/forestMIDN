@@ -49,6 +49,11 @@
 #' \item{"all}{Include all plot events with a record in tblCOMN.Event, including plots missing most of the data
 #' associated with that event (eg COLO-380.2018). This feature is currently hard-coded in the function.}}
 #'
+#' @param abandoned Allows you to include (TRUE) or remove (FALSE; Default.) or abandoned plots.
+#' \describe{
+#' \item{FALSE}{Default. Only returns plots that were not rejected.}
+#' \item{TRUE}{returns all records}}
+#' 
 #' @param panels Allows you to select individual panels from 1 to 4. Default is all 4 panels (1:4).
 #' If more than one panel is selected, specify by c(1, 3), for example.
 #'
@@ -78,7 +83,7 @@
 #------------------------
 
 joinVisitNotes <- function(park = 'all', from = 2007, to = as.numeric(format(Sys.Date(), "%Y")),
-                           QAQC = FALSE, panels = 1:4,
+                           QAQC = FALSE, panels = 1:4, abandoned = F,
                            locType = c('VS', 'all'), eventType = c('complete', 'all'),
                            noteType = c('visit', 'all'), ...){
 
@@ -93,13 +98,14 @@ joinVisitNotes <- function(park = 'all', from = 2007, to = as.numeric(format(Sys
   locType <- match.arg(locType)
   eventType <- match.arg(eventType)
   noteType <- match.arg(noteType)
+  stopifnot(class(abandoned) == 'logical')
 
   options(scipen = 100)
   env <- if(exists("VIEWS_MIDN_NCBN")){VIEWS_MIDN_NCBN} else {.GlobalEnv}
 
   # Plot and visit notes
   plot_events <- joinLocEvent(park = park, from = from, to = to, QAQC = QAQC, panels = panels,
-                              locType = locType, eventType = eventType, output = 'verbose', ...) %>%
+                              locType = locType, eventType = eventType, abandoned = abandoned, output = 'verbose', ...) %>%
     select(Plot_Name, Network, ParkUnit, ParkSubUnit, PlotTypeCode, PanelCode, PlotCode, PlotID,
            EventID, SampleYear, SampleDate, cycle, IsQAQC, PlotNotes, Directions, IsOrientationChanged, EventNotes,
            StandNotes) %>% rename(Plot_Notes = PlotNotes,
@@ -117,7 +123,7 @@ joinVisitNotes <- function(park = 'all', from = 2007, to = as.numeric(format(Sys
 
   # Stand notes
   stand_data <- joinStandData(park = park, from = from, to = to, QAQC = QAQC, panels = panels,
-                              locType = locType, eventType = eventType, output = 'verbose') %>%
+                              locType = locType, eventType = eventType, abandoned = abandoned, output = 'verbose') %>%
                 select(Plot_Name, PlotID, EventID, SampleYear, IsQAQC, PhotoNotes) %>%
                 filter(!is.na(PhotoNotes)) %>%
                 mutate(Note_Type = "Photopoint",
@@ -126,7 +132,7 @@ joinVisitNotes <- function(park = 'all', from = 2007, to = as.numeric(format(Sys
 
   # Disturbance notes
   dist_data <- joinStandDisturbance(park = park, from = from , to = to, QAQC = QAQC, panels = panels,
-                                    locType = locType, eventType = eventType) %>%
+                                    locType = locType, eventType = eventType, abandoned = abandoned) %>%
                select(Plot_Name, PlotID, EventID, SampleYear, IsQAQC, DisturbanceNote, DisturbanceSummary) %>%
                filter(!is.na(DisturbanceNote)) %>%
                mutate(Note_Type = "Stand_Disturbances",
@@ -197,7 +203,7 @@ joinVisitNotes <- function(park = 'all', from = 2007, to = as.numeric(format(Sys
 
   # Tree notes
   tree_notes <- joinTreeNotes(park = park, from = from, to = to, QAQC = QAQC, panels = panels,
-                              locType = locType, eventType = eventType) %>%
+                              locType = locType, eventType = eventType, abandoned = abandoned) %>%
     select(Plot_Name, PlotID, EventID, SampleYear, IsQAQC, Note_Type, Sample_Info, Notes)
 
 

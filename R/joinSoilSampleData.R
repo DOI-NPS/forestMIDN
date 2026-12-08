@@ -44,6 +44,11 @@
 #' @param panels Allows you to select individual panels from 1 to 4. Default is all 4 panels (1:4).
 #' If more than one panel is selected, specify by c(1, 3), for example.
 #'
+#' @param abandoned Allows you to include (TRUE) or remove (FALSE; Default.) or abandoned plots.
+#' \describe{
+#' \item{FALSE}{Default. Only returns plots that were not rejected.}
+#' \item{TRUE}{returns all records}}
+#'
 #' @param last_lab_year The most recent year lab analyses have been completed for. This will allow non-lab QCed horizon data
 #' to be returned for years following. Otherwise, only QCed data horizon data are returned.
 #'
@@ -66,7 +71,7 @@
 # Join soil sample data
 #------------------------
 joinSoilSampleData <- function(park = 'all', from = 2010, to = 2013, QAQC = FALSE, panels = 1:4,
-                               locType = c('VS', 'all'), last_lab_year = 2014){
+                               locType = c('VS', 'all'), abandoned = F, last_lab_year = 2014){
 
   # Match args and class
   park <- match.arg(park, several.ok = TRUE,
@@ -77,6 +82,7 @@ joinSoilSampleData <- function(park = 'all', from = 2010, to = 2013, QAQC = FALS
   stopifnot(class(QAQC) == 'logical')
   stopifnot(panels %in% c(1, 2, 3, 4))
   locType <- match.arg(locType)
+  stopifnot(class(abandoned) == 'logical')
 
   env <- if(exists("VIEWS_MIDN_NCBN")){VIEWS_MIDN_NCBN} else {.GlobalEnv}
 
@@ -101,7 +107,7 @@ joinSoilSampleData <- function(park = 'all', from = 2010, to = 2013, QAQC = FALS
   # From is 2010, so doesn't fail if no lab data exist for a given year
   soillab <- joinSoilLabData(park = park, from = 2010, to = to, QAQC = QAQC,
                              panels = panels, locType = locType,
-                             layer = 'all') %>%
+                             layer = 'all', abandoned = abandoned) %>%
              select(Plot_Name, PlotID, EventID, SampleYear, SampleDate, IsQAQC, Horizon_QC, Field_misID,
                     horizon_depth, num_samps)
 
@@ -128,7 +134,7 @@ joinSoilSampleData <- function(park = 'all', from = 2010, to = 2013, QAQC = FALS
   # Filter soil sample data to speed function
   plot_events <- force(joinLocEvent(park = park, from = from , to = to, QAQC = QAQC,
                                     panels = panels, locType = locType, eventType = "complete",
-                                    abandoned = FALSE, output = 'short')) %>%
+                                    abandoned = abandoned, output = 'short')) %>%
     select(Plot_Name, Network, ParkUnit, ParkSubUnit, PlotTypeCode, PanelCode, PlotCode, PlotID,
            EventID, SampleYear, SampleDate, cycle, IsQAQC)
 

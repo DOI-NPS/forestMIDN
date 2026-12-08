@@ -45,7 +45,12 @@
 #' \item{"complete"}{Default. Only include sampling events for a plot that are complete.}
 #' \item{"all}{Include all plot events with a record in tblCOMN.Event, including plots missing most of the data
 #' associated with that event (eg ACAD-029.2010). This feature is currently hard-coded in the function.}}
-#'
+#' 
+#' @param abandoned Allows you to include (TRUE) or remove (FALSE; Default.) or abandoned plots.
+#' \describe{
+#' \item{FALSE}{Default. Only returns plots that were not rejected.}
+#' \item{TRUE}{returns all records}}
+#' 
 #' @param panels Allows you to select individual panels from 1 to 4. Default is all 4 panels (1:4).
 #' If more than one panel is selected, specify by c(1, 3), for example.
 #'
@@ -73,7 +78,7 @@
 #------------------------
 joinStandDisturbance<- function(park = 'all', QAQC = FALSE, locType = c('VS', 'all'), panels = 1:4,
                                 from = 2007, to = as.numeric(format(Sys.Date(), "%Y")),
-                                eventType = c('complete', 'all'),
+                                eventType = c('complete', 'all'), abandoned = F,
                                 output = 'verbose', ...){
 
   # Match args and class
@@ -87,6 +92,7 @@ joinStandDisturbance<- function(park = 'all', QAQC = FALSE, locType = c('VS', 'a
   stopifnot(class(QAQC) == 'logical')
   stopifnot(panels %in% c(1, 2, 3, 4))
   output <- match.arg(output, c("short", "verbose"))
+  stopifnot(class(abandoned) == 'logical')
 
   env <- if(exists("VIEWS_MIDN_NCBN")){VIEWS_MIDN_NCBN} else {.GlobalEnv}
 
@@ -99,7 +105,7 @@ joinStandDisturbance<- function(park = 'all', QAQC = FALSE, locType = c('VS', 'a
   )
 
   plot_events <- joinLocEvent(park = park, from = from, to = to, QAQC = QAQC, panels = panels,
-                              locType = locType, eventType = eventType, output = 'verbose', ...) %>%
+                              locType = locType, eventType = eventType, output = 'verbose', abandoned = abandoned, ...) %>%
     select(Plot_Name, Network, ParkUnit, ParkSubUnit, PlotTypeCode, PanelCode, PlotCode, PlotID,
            EventID, SampleYear, SampleDate, cycle, IsQAQC)
 

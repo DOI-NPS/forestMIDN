@@ -10,7 +10,9 @@ joinTreeVineSpecies(
   to = as.numeric(format(Sys.Date(), "\%Y")),
   QAQC = FALSE,
   locType = c("VS", "all"),
+  eventType = "complete",
   panels = 1:4,
+  abandoned = F,
   canopyPosition = c("all", "canopy"),
   speciesType = c("all", "native", "exotic", "invasive"),
   dist_m = NA
@@ -49,8 +51,19 @@ such as deer exclosures
 \item{"VS"}{Only include plots that are part of the Vital Signs GRTS sample design}
 \item{"all"}{Include all plots, such as plots in deer exclosures or test plots.}}}
 
+\item{eventType}{Allows you to include only complete sampling events or all sampling events
+\describe{
+\item{"complete"}{Default. Only include sampling events for a plot that are complete.}
+\item{"all}{Include all plot events with a record in tblCOMN.Event, including plots missing most of the data
+associated with that event (eg COLO-380.2018). This feature is currently hard-coded in the function.}}}
+
 \item{panels}{Allows you to select individual panels from 1 to 4. Default is all 4 panels (1:4).
 If more than one panel is selected, specify by c(1, 3), for example.}
+
+\item{abandoned}{Allows you to include (TRUE) or remove (FALSE; Default.) or abandoned plots.
+\describe{
+\item{FALSE}{Default. Only returns plots that were not rejected.}
+\item{TRUE}{returns all records}}}
 
 \item{canopyPosition}{Allows you to filter on tree crown class
 \describe{

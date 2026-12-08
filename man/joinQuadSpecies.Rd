@@ -12,6 +12,7 @@ joinQuadSpecies(
   panels = 1:4,
   locType = c("VS", "all"),
   eventType = c("complete", "all"),
+  abandoned = F,
   speciesType = c("all", "native", "exotic", "invasive"),
   valueType = c("all", "midpoint", "classes", "averages"),
   returnNoCover = FALSE,
@@ -59,6 +60,11 @@ include all plots, such as deer exclosures.
 \item{"complete"}{Default. Only include sampling events for a plot that are complete.}
 \item{"all}{Include all plot events with a record in tblCOMN.Event, including plots missing most of the data
 associated with that event (eg ACAD-029.2010). This feature is currently hard-coded in the function.}}}
+
+\item{abandoned}{Allows you to include (TRUE) or remove (FALSE; Default.) or abandoned plots.
+\describe{
+\item{FALSE}{Default. Only returns plots that were not rejected.}
+\item{TRUE}{returns all records}}}
 
 \item{speciesType}{Allows you to filter on native, exotic or include all species.
 \describe{

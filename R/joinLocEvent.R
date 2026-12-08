@@ -81,8 +81,8 @@ joinLocEvent <- function(park = "all", from = 2007, to = as.numeric(format(Sys.D
                          locType = c('VS', 'all'), eventType = c('complete', 'all'), output = 'short'){
 
   # Match args and class
-  locType <- match.arg(locType)
-  eventType <- match.arg(eventType)
+  locType <- match.arg(locType, c("VS", "all"))
+  eventType <- match.arg(eventType, c("all", "complete"))
   park <- match.arg(park, several.ok = TRUE,
                     c("all", "APCO", "ASIS", "BOWA", "COLO", "FRSP", "GETT", "GEWA", "HOFU", "PETE",
                       "RICH", "SAHI", "THST", "VAFO"))

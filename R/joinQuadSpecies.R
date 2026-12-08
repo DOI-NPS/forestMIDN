@@ -3,7 +3,7 @@
 #'
 #' @title joinQuadSpecies: compiles quadrat species data
 #'
-#' @importFrom dplyr anti_join case_when group_by filter full_join left_join row_number select summarize ungroup
+#' @importFrom dplyr case_when group_by filter full_join left_join select summarize ungroup
 #' @importFrom magrittr %>%
 #' @importFrom tidyr pivot_wider
 #'
@@ -52,6 +52,11 @@
 #' \item{"all}{Include all plot events with a record in tblCOMN.Event, including plots missing most of the data
 #' associated with that event (eg ACAD-029.2010). This feature is currently hard-coded in the function.}}
 #'
+#' @param abandoned Allows you to include (TRUE) or remove (FALSE; Default.) or abandoned plots.
+#' \describe{
+#' \item{FALSE}{Default. Only returns plots that were not rejected.}
+#' \item{TRUE}{returns all records}}
+#'
 #' @param panels Allows you to select individual panels from 1 to 4. Default is all 4 panels (1:4).
 #' If more than one panel is selected, specify by c(1, 3), for example.
 #'
@@ -97,6 +102,7 @@
 joinQuadSpecies <- function(park = 'all', from = 2007, to = as.numeric(format(Sys.Date(), "%Y")),
                             QAQC = FALSE, panels = 1:4,
                             locType = c('VS', 'all'), eventType = c('complete', 'all'),
+                            abandoned = F,
                             speciesType = c('all', 'native', 'exotic', 'invasive'),
                             valueType = c('all', 'midpoint', 'classes', 'averages'),
                             returnNoCover = FALSE, ...){
@@ -110,10 +116,10 @@ joinQuadSpecies <- function(park = 'all', from = 2007, to = as.numeric(format(Sy
   stopifnot(panels %in% c(1, 2, 3, 4))
   locType <- match.arg(locType)
   eventType <- match.arg(eventType)
+  stopifnot(class(abandoned) == 'logical')
   speciesType <- match.arg(speciesType)
   valueType <- match.arg(valueType)
   stopifnot(class(returnNoCover) == 'logical')
-
 
   options(scipen = 100)
   env <- if(exists("VIEWS_MIDN_NCBN")){VIEWS_MIDN_NCBN} else {.GlobalEnv}
@@ -134,7 +140,7 @@ joinQuadSpecies <- function(park = 'all', from = 2007, to = as.numeric(format(Sy
   # subset with EventID from plot_events to make function faster
   plot_events <- force(joinLocEvent(park = park, from = from , to = to, QAQC = QAQC,
                                     panels = panels, locType = locType, eventType = eventType,
-                                    abandoned = FALSE, output = 'short')) %>%
+                                    abandoned = abandoned, output = 'short')) %>%
     select(Plot_Name, Network, ParkUnit, ParkSubUnit, PlotTypeCode, PanelCode, PlotCode, PlotID,
            EventID, SampleYear, SampleDate, cycle, IsQAQC)
 

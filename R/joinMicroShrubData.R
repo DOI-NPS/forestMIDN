@@ -54,6 +54,11 @@
 #' \item{"all}{Include all plot events with a record in tblCOMN.Event, including plots missing most of the data
 #' associated with that event (eg COLO-380.2018). This feature is currently hard-coded in the function.}}
 #'
+#' @param abandoned Allows you to include (TRUE) or remove (FALSE; Default.) or abandoned plots.
+#' \describe{
+#' \item{FALSE}{Default. Only returns plots that were not rejected.}
+#' \item{TRUE}{returns all records}}
+#'
 #' @param panels Allows you to select individual panels from 1 to 4. Default is all 4 panels (1:4).
 #' If more than one panel is selected, specify by c(1, 3), for example.
 #'
@@ -95,7 +100,7 @@
 # Joins microplot tables and filters by park, year, and plot/visit type
 #------------------------
 joinMicroShrubData <- function(park = 'all', from = 2007, to = as.numeric(format(Sys.Date(), "%Y")),
-                               QAQC = FALSE, panels = 1:4,
+                               QAQC = FALSE, panels = 1:4, abandoned = F,
                                locType = c('VS', 'all'), eventType = c('complete', 'all'),
                                speciesType = c('all', 'native', 'exotic', 'invasive'),
                                valueType = c('all', 'midpoint', 'classes', 'averages'), ...){
@@ -112,6 +117,7 @@ joinMicroShrubData <- function(park = 'all', from = 2007, to = as.numeric(format
   eventType <- match.arg(eventType)
   speciesType <- match.arg(speciesType)
   valueType <- match.arg(valueType)
+  stopifnot(class(abandoned) == 'logical')
 
   options(scipen = 100) # for TSNs
 
@@ -128,7 +134,7 @@ joinMicroShrubData <- function(park = 'all', from = 2007, to = as.numeric(format
   # subset with EventID from plot_events to make function faster
   plot_events <- force(joinLocEvent(park = park, from = from , to = to, QAQC = QAQC,
                                     panels = panels, locType = locType, eventType = eventType,
-                                    abandoned = FALSE, output = 'short', ...)) %>%
+                                    abandoned = abandoned, output = 'short', ...)) %>%
     select(Plot_Name, Network, ParkUnit, ParkSubUnit, PlotTypeCode, PanelCode, PlotCode, PlotID,
            EventID, SampleYear, SampleDate, cycle, IsQAQC)
 

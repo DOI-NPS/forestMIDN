@@ -10,6 +10,7 @@ joinQuadData(
   to = as.numeric(format(Sys.Date(), "\%Y")),
   QAQC = FALSE,
   panels = 1:4,
+  abandoned = F,
   locType = c("VS", "all"),
   eventType = c("complete", "all"),
   valueType = c("all", "midpoint", "classes"),
@@ -45,6 +46,11 @@ joinQuadData(
 
 \item{panels}{Allows you to select individual panels from 1 to 4. Default is all 4 panels (1:4).
 If more than one panel is selected, specify by c(1, 3), for example.}
+
+\item{abandoned}{Allows you to include (TRUE) or remove (FALSE; Default.) or abandoned plots.
+\describe{
+\item{FALSE}{Default. Only returns plots that were not rejected.}
+\item{TRUE}{returns all records}}}
 
 \item{locType}{Allows you to only include plots that are part of the GRTS sample design or include all plots, such as deer exclosures
 \describe{

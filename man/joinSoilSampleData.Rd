@@ -11,6 +11,7 @@ joinSoilSampleData(
   QAQC = FALSE,
   panels = 1:4,
   locType = c("VS", "all"),
+  abandoned = F,
   last_lab_year = 2014
 )
 }
@@ -47,6 +48,11 @@ include all plots, such as deer exclosures.
 \describe{
 \item{"VS"}{Only include plots that are part of the Vital Signs GRTS sample design}
 \item{"all"}{Include all plots, such as plots in deer exclosures or test plots.}}}
+
+\item{abandoned}{Allows you to include (TRUE) or remove (FALSE; Default.) or abandoned plots.
+\describe{
+\item{FALSE}{Default. Only returns plots that were not rejected.}
+\item{TRUE}{returns all records}}}
 
 \item{last_lab_year}{The most recent year lab analyses have been completed for. This will allow non-lab QCed horizon data
 to be returned for years following. Otherwise, only QCed data horizon data are returned.}

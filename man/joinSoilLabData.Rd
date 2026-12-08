@@ -11,6 +11,7 @@ joinSoilLabData(
   QAQC = FALSE,
   panels = 1:4,
   locType = c("VS", "all"),
+  abandoned = F,
   layer = c("all", "O", "A")
 )
 }
@@ -47,6 +48,11 @@ include all plots, such as deer exclosures.
 \describe{
 \item{"VS"}{Only include plots that are part of the Vital Signs GRTS sample design}
 \item{"all"}{Include all plots, such as plots in deer exclosures or test plots.}}}
+
+\item{abandoned}{Allows you to include (TRUE) or remove (FALSE; Default.) or abandoned plots.
+\describe{
+\item{FALSE}{Default. Only returns plots that were not rejected.}
+\item{TRUE}{returns all records}}}
 
 \item{layer}{Allows you to filter on soil horizons
 \describe{

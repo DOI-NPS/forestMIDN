@@ -40,6 +40,17 @@
 #' \item{"VS"}{Only include plots that are part of the Vital Signs GRTS sample design}
 #' \item{"all"}{Include all plots, such as plots in deer exclosures or test plots.}}
 #'
+#' @param eventType Allows you to include only complete sampling events or all sampling events
+#' \describe{
+#' \item{"complete"}{Default. Only include sampling events for a plot that are complete.}
+#' \item{"all}{Include all plot events with a record in tblCOMN.Event, including plots missing most of the data
+#' associated with that event (eg COLO-380.2018). This feature is currently hard-coded in the function.}}
+#'
+#' @param abandoned Allows you to include (TRUE) or remove (FALSE; Default.) or abandoned plots.
+#' \describe{
+#' \item{FALSE}{Default. Only returns plots that were not rejected.}
+#' \item{TRUE}{returns all records}}
+#'
 #' @param panels Allows you to select individual panels from 1 to 4. Default is all 4 panels (1:4).
 #' If more than one panel is selected, specify by c(1, 3), for example.
 #'
@@ -94,8 +105,8 @@
 # Joins tree and foliage data and filters by plot, event, and tree types
 #------------------------
 joinTreeConditions <- function(park = 'all', from = 2007, to = as.numeric(format(Sys.Date(), "%Y")),
-                               QAQC = FALSE,
-                               locType = c('VS', 'all'), panels = 1:4,
+                               QAQC = FALSE, abandoned = F,
+                               locType = c('VS', 'all'), eventType = 'complete', panels = 1:4,
                                status = c('all', 'active', 'live', 'dead'),
                                speciesType = c('all', 'native','exotic', 'invasive'),
                                canopyPosition = c("all", "canopy"), dist_m = NA){
@@ -107,11 +118,13 @@ joinTreeConditions <- function(park = 'all', from = 2007, to = as.numeric(format
   stopifnot(class(from) == "numeric", from >= 2007)
   stopifnot(class(to) == "numeric", to >= 2007)
   locType <- match.arg(locType)
+  eventType <- match.arg(eventType, c("all", "complete"))
   stopifnot(class(QAQC) == 'logical')
   stopifnot(panels %in% c(1, 2, 3, 4))
   speciesType <- match.arg(speciesType)
   canopyPosition <- match.arg(canopyPosition)
   status <- match.arg(status)
+  stopifnot(class(abandoned) == 'logical')
 
   env <- if(exists("VIEWS_MIDN_NCBN")){VIEWS_MIDN_NCBN} else {.GlobalEnv}
 
@@ -130,7 +143,7 @@ joinTreeConditions <- function(park = 'all', from = 2007, to = as.numeric(format
 
   # subset with EventID from tree_events to make tree data as small as possible to speed up function
   tree_events <- force(joinTreeData(park = park, from = from , to = to, QAQC = QAQC,
-                                    locType = locType, panels = panels, eventType = 'complete',
+                                    locType = locType, panels = panels, eventType = eventType, abandoned = abandoned,
                                     status = status, speciesType = speciesType, canopyPosition = canopyPosition,
                                     dist_m = dist_m, output = 'verbose')) %>%
                  select(Plot_Name, Network, ParkUnit, ParkSubUnit, PlotTypeCode, PanelCode,

@@ -40,6 +40,11 @@
 #' \describe{
 #' \item{"VS"}{Only include plots that are part of the Vital Signs GRTS sample design}
 #' \item{"all"}{Include all plots, such as plots in deer exclosures or test plots.}}
+#' 
+#' @param abandoned Allows you to include (TRUE) or remove (FALSE; Default.) or abandoned plots.
+#' \describe{
+#' \item{FALSE}{Default. Only returns plots that were not rejected.}
+#' \item{TRUE}{returns all records}}
 #'
 #' @param layer Allows you to filter on soil horizons
 #' \describe{
@@ -71,7 +76,7 @@
 # Join soil lab data
 #------------------------
 joinSoilLabData <- function(park = 'all', from = 2010, to = 2013, QAQC = FALSE, panels = 1:4,
-                            locType = c('VS', 'all'), layer = c("all", "O", "A")){
+                            locType = c('VS', 'all'), abandoned = F, layer = c("all", "O", "A")){
 
   # Match args and class
   park <- match.arg(park, several.ok = TRUE,
@@ -83,6 +88,7 @@ joinSoilLabData <- function(park = 'all', from = 2010, to = 2013, QAQC = FALSE, 
   stopifnot(panels %in% c(1, 2, 3, 4))
   locType <- match.arg(locType)
   layer <- match.arg(layer)
+  stopifnot(class(abandoned) == 'logical')
 
   env <- if(exists("VIEWS_MIDN_NCBN")){VIEWS_MIDN_NCBN} else {.GlobalEnv}
 
@@ -122,7 +128,7 @@ joinSoilLabData <- function(park = 'all', from = 2010, to = 2013, QAQC = FALSE, 
 
   plot_events <- force(joinLocEvent(park = park, from = from , to = to, QAQC = QAQC,
                                     panels = panels, locType = locType, eventType = "complete",
-                                    abandoned = FALSE, output = 'short')) %>%
+                                    abandoned = abandoned, output = 'short')) %>%
     select(Plot_Name, Network, ParkUnit, ParkSubUnit, PlotTypeCode, PanelCode, PlotCode, PlotID,
            EventID, SampleDate, SampleYear, cycle, IsQAQC)
 

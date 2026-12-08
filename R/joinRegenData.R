@@ -4,7 +4,7 @@
 #'
 #' @title joinRegenData: compiles seedling and sapling data
 #'
-#' @importFrom dplyr anti_join case_when left_join filter select
+#' @importFrom dplyr left_join filter select
 #' @importFrom magrittr %>%
 #' @importFrom tidyr pivot_longer pivot_wider
 #'
@@ -52,6 +52,11 @@
 #' \item{"all}{Include all plot events with a record in tblCOMN.Event, including plots missing most of the data
 #' associated with that event (eg COLO-380-2018). This feature is currently hard-coded in the function.}}
 #'
+#' @param abandoned Allows you to include (TRUE) or remove (FALSE; Default.) or abandoned plots.
+#' \describe{
+#' \item{FALSE}{Default. Only returns plots that were not rejected.}
+#' \item{TRUE}{returns all records}}
+#'
 #' @param panels Allows you to select individual panels from 1 to 4. Default is all 4 panels (1:4).
 #' If more than one panel is selected, specify by c(1, 3), for example.
 #'
@@ -68,7 +73,6 @@
 #' \item{"all"}{Default. Returns all species, including low canopy species.}
 #' \item{"canopy"}{Returns canopy-forming species only.}
 #'}
-#'
 #'
 #' @param units Calculates seedling and sapling densities based on different units.
 #' \describe{
@@ -101,7 +105,7 @@
 # Joins microplot tables and filters by park, year, and plot/visit type
 #------------------------
 joinRegenData <- function(park = 'all', from = 2007, to = as.numeric(format(Sys.Date(), "%Y")),
-                          QAQC = FALSE, panels = 1:4,
+                          QAQC = FALSE, panels = 1:4, abandoned = F,
                           locType = c('VS', 'all'), eventType = c('complete', 'all'),
                           speciesType = c('all', 'native', 'exotic', 'invasive'),
                           canopyForm = c('all', 'canopy'),
@@ -121,12 +125,13 @@ joinRegenData <- function(park = 'all', from = 2007, to = as.numeric(format(Sys.
   speciesType <- match.arg(speciesType)
   canopyForm <- match.arg(canopyForm)
   units <- match.arg(units)
+  stopifnot(class(abandoned) == 'logical')
 
   # Prepare the seedling data
     # Diff from NETN, have to count the number of quads sampled
   seeds_raw <- joinQuadSeedlings(park = park, from = from, to = to, QAQC = QAQC, panels = panels,
                                   locType = locType, eventType = eventType, speciesType = speciesType,
-                                  canopyForm = canopyForm) %>%
+                                  canopyForm = canopyForm, abandoned = abandoned) %>%
     select(-tot_seeds, -BrowsedCount, -IsCollected, -Pct_Cov, -Txt_Cov)
 
   # Set up plots missing all seedling data and calculate number of quads sampled
@@ -167,7 +172,7 @@ joinRegenData <- function(park = 'all', from = 2007, to = as.numeric(format(Sys.
   # Prepare the sapling data
   saps_raw <- joinMicroSaplings(park = park, from = from, to = to, QAQC = QAQC, panels = panels,
                                 locType = locType, eventType = eventType, speciesType = speciesType,
-                                canopyForm = canopyForm, status = 'live') %>%
+                                canopyForm = canopyForm, status = 'live', abandoned = abandoned) %>%
     mutate(SizeClass = ifelse(is.na(DBHcm) | DBHcm > 2.5, "Sapling", "Sapling_SI")) # NAs where None Present
 
   # 2 blank DBH records in MIDN data.
@@ -226,7 +231,7 @@ joinRegenData <- function(park = 'all', from = 2007, to = as.numeric(format(Sys.
   # Add plot events left join
   plot_events <- force(joinLocEvent(park = park, from = from , to = to, QAQC = QAQC,
                                     panels = panels, locType = locType, eventType = eventType,
-                                    abandoned = FALSE, output = 'short', ...)) %>%
+                                    abandoned = abandoned, output = 'short', ...)) %>%
     select(Plot_Name, Network, ParkUnit, ParkSubUnit, PlotTypeCode, PanelCode, PlotCode, PlotID,
            EventID, SampleYear, SampleDate, cycle, IsQAQC)
 
