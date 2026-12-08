@@ -18,6 +18,22 @@
 #' files that can be imported into the NPSForVeg R package. Abandoned plots, QAQC visits,
 #' partial visits (e.g., COLO-380-2018), and non-VS plots are not included in the export.
 #' 
+#' @param abandoned Allows you to include (TRUE) or remove (FALSE; Default.) or abandoned plots.
+#' \describe{
+#' \item{FALSE}{Default. Only returns plots that were not rejected.}
+#' \item{TRUE}{returns all records}}
+#'
+#' @param locType Allows you to only include plots that are part of the GRTS sample design or include all plots, such as deer exclosures
+#' \describe{
+#' \item{"VS"}{Only include plots that are part of the Vital Signs GRTS sample design}
+#' \item{"all"}{Include all plots, such as plots in deer exclosures or test plots.}}
+#'
+#' @param eventType Allows you to include only complete sampling events or all sampling events
+#' \describe{
+#' \item{"complete"}{Default. Only include sampling events for a plot that are complete.}
+#' \item{"all}{Include all plot events with a record in tblCOMN.Event, including plots missing most of the data
+#' associated with that event (eg COLO-380.2018). This feature is currently hard-coded in the function.}}
+#' 
 #' @param cycle_df Quoted path to updated Cycles.csv, which can either be updated manually,
 #' or if left blank, hard coded in function starting at line 229. 
 #' **Note the every year after 2026, either the Cycles.csv or the cycles code needs to be updated.**
@@ -50,7 +66,8 @@
 #' @export
 #'
 
-exportNPSForVeg <- function(cycle_df = NA, export = T, path = NA, zip = F, keep = T){
+exportNPSForVeg <- function(cycle_df = NA, locType = "VS", eventType = "complete", abandoned = FALSE, 
+                            export = T, path = NA, zip = F, keep = T){
 
   #---- Error handling ----
   stopifnot(class(export) %in% "logical")
@@ -97,7 +114,7 @@ exportNPSForVeg <- function(cycle_df = NA, export = T, path = NA, zip = F, keep 
   setTxtProgressBar(pb, x)
 
   #-- Compile CSVs for NPSForVeg --
-  plot_evs <- joinLocEvent(output = 'verbose', eventType = "complete", QAQC = F) |>
+  plot_evs <- joinLocEvent(output = 'verbose', locType = locType, eventType = eventType, abandoned = abandoned, QAQC = F) |>
     mutate(Unit_Group = ParkSubUnit)
 
   #---- Plots ----
@@ -128,14 +145,16 @@ exportNPSForVeg <- function(cycle_df = NA, export = T, path = NA, zip = F, keep 
            Unit_Group, SubUnitCode = ParkSubUnit, ProtocolName = ProtocolPublishYear,
            Panel = PanelCode, Frame, Cycle = cycle, excludeEvent, SampleYear, IsQAQC, EventNotes)
 
-  numquads <- joinQuadSpecies() |> select(Plot_Name, SampleYear, IsQAQC, num_quads) |> unique()
+  numquads <- joinQuadSpecies(locType = locType, eventType = eventType, abandoned = abandoned) |> 
+    select(Plot_Name, SampleYear, IsQAQC, num_quads) |> unique()
 
-  nummicros <- joinMicroSaplings() |> filter(!SQSaplingCode %in% "NS") |>
+  nummicros <- joinMicroSaplings(locType = locType, eventType = eventType, abandoned = abandoned) |> 
+    filter(!SQSaplingCode %in% "NS") |>
     select(Plot_Name, SampleYear, IsQAQC, MicroplotCode, SQSaplingCode) |> unique() |>
     group_by(Plot_Name, SampleYear, IsQAQC) |>
     summarize(num_micros = sum(!is.na(MicroplotCode)), .groups = 'drop')
 
-  stand <- joinStandData() |>
+  stand <- joinStandData(locType = locType, eventType = eventType, abandoned = abandoned) |>
     select(Plot_Name, Stand_Structure_ID = Stand_Structure_Code,
            Crown_Closure_ID = CrownClosureCode,
            Plot_Slope_Degree = PlotSlope,
@@ -315,7 +334,8 @@ exportNPSForVeg <- function(cycle_df = NA, export = T, path = NA, zip = F, keep 
   live <- c("AB", "AF", "AL", "AM", "AS", "RB", "RF", "RL", "RS")
   dead <- c("DB", "DC", "DF", "DL", "DM", "DS")
 
-  trees1 <- joinTreeData(status = 'active', output = 'verbose') |>
+  trees1 <- joinTreeData(status = 'active', output = 'verbose', 
+                         locType = locType, eventType = eventType, abandoned = abandoned) |>
     mutate(Date = format(as.Date(SampleDate, format = "%Y-%m-%d"), "%Y%m%d"),
            TaxonCode = NA_real_,
            SumLiveBasalArea_cm2 = ifelse(TreeStatusCode %in% live, BA_cm2, 0),

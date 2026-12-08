@@ -46,6 +46,11 @@
 #' \item{"all}{Include all plot events with a record in tblCOMN.Event, including plots missing most of the data
 #' associated with that event (eg ACAD-029.2010). This feature is currently hard-coded in the function.}}
 #'
+#' @param abandoned Allows you to include (TRUE) or remove (FALSE; Default.) or abandoned plots.
+#' \describe{
+#' \item{FALSE}{Default. Only returns plots that were not rejected.}
+#' \item{TRUE}{returns all records}}
+#'
 #' @param panels Allows you to select individual panels from 1 to 4. Default is all 4 panels (1:4).
 #' If more than one panel is selected, specify by c(1, 3), for example.
 #'
@@ -75,7 +80,7 @@
 #------------------------
 joinStandData <- function(park = 'all', QAQC = FALSE, locType = c('VS', 'all'), panels = 1:4,
                           from = 2007, to = as.numeric(format(Sys.Date(), "%Y")),
-                          eventType = c('complete', 'all'),
+                          eventType = c('complete', 'all'), abandoned = FALSE,
                           output = 'verbose', ...){
 
   # Match args and class
@@ -85,6 +90,7 @@ joinStandData <- function(park = 'all', QAQC = FALSE, locType = c('VS', 'all'), 
   stopifnot(class(from) == "numeric", from >= 2007)
   stopifnot(class(to) == "numeric", to >= 2007)
   locType <- match.arg(locType)
+  stopifnot(class(abandoned) == 'logical')
   stopifnot(class(QAQC) == 'logical')
   stopifnot(panels %in% c(1, 2, 3, 4))
   output <- match.arg(output, c("short", "verbose"))
@@ -263,7 +269,7 @@ joinStandData <- function(park = 'all', QAQC = FALSE, locType = c('VS', 'all'), 
 
   plot_events <- force(joinLocEvent(park = park, from = from , to = to, QAQC = QAQC,
                                     panels = panels, locType = locType, eventType = "complete",
-                                    abandoned = FALSE, output = 'short', ...)) %>%
+                                    abandoned = abandoned, output = 'short', ...)) %>%
                  select(Plot_Name, Network, ParkUnit, ParkSubUnit, PlotTypeCode, PanelCode, PlotCode, PlotID,
                         xCoordinate, yCoordinate, EventID, SampleDate, SampleYear, cycle, IsQAQC)
 

@@ -10,6 +10,7 @@ joinTreeData(
   to = as.numeric(format(Sys.Date(), "\%Y")),
   QAQC = FALSE,
   locType = c("VS", "all"),
+  abandoned = FALSE,
   panels = 1:4,
   status = c("all", "active", "live", "dead"),
   speciesType = c("all", "native", "exotic", "invasive"),
@@ -51,6 +52,11 @@ such as deer exclosures
 \describe{
 \item{"VS"}{Only include plots that are part of the Vital Signs GRTS sample design}
 \item{"all"}{Include all plots, such as plots in deer exclosures or test plots.}}}
+
+\item{abandoned}{Allows you to include (TRUE) or remove (FALSE; Default.) or abandoned plots.
+\describe{
+\item{FALSE}{Default. Only returns plots that were not rejected.}
+\item{TRUE}{returns all records}}}
 
 \item{panels}{Allows you to select individual panels from 1 to 4. Default is all 4 panels (1:4).
 If more than one panel is selected, specify by c(1, 3), for example.}

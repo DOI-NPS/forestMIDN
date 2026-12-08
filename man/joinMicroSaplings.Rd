@@ -12,6 +12,7 @@ joinMicroSaplings(
   panels = 1:4,
   locType = c("VS", "all"),
   eventType = c("complete", "all"),
+  abandoned = FALSE,
   status = c("active", "live", "dead", "all"),
   speciesType = c("all", "native", "exotic", "invasive"),
   canopyForm = c("all", "canopy"),
@@ -59,6 +60,11 @@ include all plots, such as deer exclosures.
 \item{"complete"}{Default. Only include sampling events for a plot that are complete.}
 \item{"all}{Include all plot events with a record in tblCOMN.Event, including plots missing most of the data
 associated with that event (eg COLO-380-2018). This feature is currently hard-coded in the function.}}}
+
+\item{abandoned}{Allows you to include (TRUE) or remove (FALSE; Default.) or abandoned plots.
+\describe{
+\item{FALSE}{Default. Only returns plots that were not rejected.}
+\item{TRUE}{returns all records}}}
 
 \item{status}{Filter by live, dead, or all. Acceptable options are:
 \describe{

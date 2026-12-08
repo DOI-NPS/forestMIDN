@@ -75,9 +75,10 @@
 #------------------------
 # Joins Plots and Events views and filters by park, year, and plot/visit type
 #------------------------
-joinLocEvent<-function(park = "all", from = 2007, to = as.numeric(format(Sys.Date(), "%Y")),
-                       QAQC = FALSE, abandoned = FALSE, panels = 1:4,
-                       locType = c('VS', 'all'), eventType = c('complete', 'all'), output = 'short'){
+joinLocEvent <- function(park = "all", from = 2007, to = as.numeric(format(Sys.Date(), "%Y")),
+                         QAQC = FALSE, panels = 1:4,
+                         abandoned = FALSE,
+                         locType = c('VS', 'all'), eventType = c('complete', 'all'), output = 'short'){
 
   # Match args and class
   locType <- match.arg(locType)

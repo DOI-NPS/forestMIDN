@@ -46,6 +46,11 @@
 #' \item{"all}{Include all plot events with a record in tblCOMN.Event, including plots missing most of the data
 #' associated with that event. This feature is currently hard-coded in the function.}}
 #'
+#' @param abandoned Allows you to include (TRUE) or remove (FALSE; Default.) or abandoned plots.
+#' \describe{
+#' \item{FALSE}{Default. Only returns plots that were not rejected.}
+#' \item{TRUE}{returns all records}}
+#'
 #' @param panels Allows you to select individual panels from 1 to 4. Default is all 4 panels (1:4).
 #' If more than one panel is selected, specify by c(1, 3), for example.
 #'
@@ -108,7 +113,7 @@
 # Joins tbl_Trees and tbl_Tree_Data tables and filters by park, year, and plot/visit type
 #------------------------
 joinTreeData <- function(park = 'all', from = 2007, to = as.numeric(format(Sys.Date(), "%Y")),
-                         QAQC = FALSE, locType = c('VS', 'all'), panels = 1:4,
+                         QAQC = FALSE, locType = c('VS', 'all'), abandoned = FALSE, panels = 1:4,
                          status = c('all', 'active', 'live', 'dead'), speciesType = c('all', 'native','exotic', 'invasive'),
                          canopyPosition = c("all", "canopy"), dist_m = NA, eventType = c('complete', 'all'),
                          output = 'short'){
@@ -125,6 +130,7 @@ joinTreeData <- function(park = 'all', from = 2007, to = as.numeric(format(Sys.D
   stopifnot(panels %in% c(1, 2, 3, 4))
   output <- match.arg(output, c("short", "verbose"))
   eventType <- match.arg(eventType)
+  stopifnot(class(abandoned) == 'logical')
   status <- match.arg(status)
   canopyPosition <- match.arg(canopyPosition)
   speciesType <- match.arg(speciesType)
@@ -153,7 +159,7 @@ joinTreeData <- function(park = 'all', from = 2007, to = as.numeric(format(Sys.D
   # subset with EventID from plot_events to make tree data as small as possible to speed up function
   plot_events <- force(joinLocEvent(park = park, from = from , to = to, QAQC = QAQC,
                                     panels = panels, locType = locType, eventType = eventType,
-                                    abandoned = FALSE, output = 'short')) %>%
+                                    abandoned = abandoned, output = 'short')) %>%
                  select(Plot_Name, Network, ParkUnit, ParkSubUnit, PlotTypeCode, PanelCode, PlotCode, PlotID,
                         EventID, SampleDate, SampleYear, cycle, IsQAQC)
 

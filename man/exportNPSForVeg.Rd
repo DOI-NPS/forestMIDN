@@ -4,12 +4,37 @@
 \alias{exportNPSForVeg}
 \title{exportNPSForVeg}
 \usage{
-exportNPSForVeg(cycle_df = NA, export = T, path = NA, zip = F, keep = T)
+exportNPSForVeg(
+  cycle_df = NA,
+  locType = "VS",
+  eventType = "complete",
+  abandoned = FALSE,
+  export = T,
+  path = NA,
+  zip = F,
+  keep = T
+)
 }
 \arguments{
 \item{cycle_df}{Quoted path to updated Cycles.csv, which can either be updated manually,
 or if left blank, hard coded in function starting at line 229. 
 **Note the every year after 2026, either the Cycles.csv or the cycles code needs to be updated.**}
+
+\item{locType}{Allows you to only include plots that are part of the GRTS sample design or include all plots, such as deer exclosures
+\describe{
+\item{"VS"}{Only include plots that are part of the Vital Signs GRTS sample design}
+\item{"all"}{Include all plots, such as plots in deer exclosures or test plots.}}}
+
+\item{eventType}{Allows you to include only complete sampling events or all sampling events
+\describe{
+\item{"complete"}{Default. Only include sampling events for a plot that are complete.}
+\item{"all}{Include all plot events with a record in tblCOMN.Event, including plots missing most of the data
+associated with that event (eg COLO-380.2018). This feature is currently hard-coded in the function.}}}
+
+\item{abandoned}{Allows you to include (TRUE) or remove (FALSE; Default.) or abandoned plots.
+\describe{
+\item{FALSE}{Default. Only returns plots that were not rejected.}
+\item{TRUE}{returns all records}}}
 
 \item{export}{Logical. If TRUE (default), saves formatted csvs to specified path.}
 
